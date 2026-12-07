@@ -58,44 +58,37 @@ const listaEl = document.querySelector("#lista");
 // Renderização da lista e atualização dos indicadores
 function atualizarTela() {
   listaEl.innerHTML = "";
-
-  let totalBruto = 0;
+  let total = 0;
 
   for (const item of itens) {
     const subtotal = item.preco * item.quantidade;
-    totalBruto += subtotal;
+    total += subtotal;
 
     const li = document.createElement("li");
-    li.textContent = `${item.nome} (${item.quantidade}x) - R$ ${subtotal.toFixed(2)}`;
+    li.textContent = `${item.nome} (${item.quantidade}x) — R$ ${subtotal.toFixed(2)}`;
     listaEl.appendChild(li);
   }
 
-  // Regra de desconto: 10% acima de R$ 150,00
-  const temDesconto = totalBruto > LIMITE_DESCONTO;
-  const valorDesconto = temDesconto ? totalBruto * TAXA_DESCONTO : 0;
-  const totalFinal = totalBruto - valorDesconto;
-  const saldo = LIMITE_ORCAMENTO - totalFinal;
-  const estourou = totalFinal > LIMITE_ORCAMENTO;
-
   qtdItensEl.textContent = itens.length;
-  totalEl.textContent = `R$ ${totalFinal.toFixed(2)}`;
-  saldoEl.textContent = `R$ ${saldo.toFixed(2)}`;
+  totalEl.textContent = `R$ ${total.toFixed(2)}`;
+  saldoEl.textContent = `R$ ${(LIMITE_ORCAMENTO - total).toFixed(2)}`;
 
-  if (temDesconto) {
-    descontoEl.textContent = `Desconto de 10% aplicado (-R$ ${valorDesconto.toFixed(2)})! Valor final: R$ ${totalFinal.toFixed(2)}`;
-  } else {
-    descontoEl.textContent = "";
-  }
-
-  if (estourou) {
+  if (total > LIMITE_ORCAMENTO) {
     statusEl.textContent = "Orçamento estourado!";
     statusEl.classList.add("alerta");
   } else {
     statusEl.textContent = "Dentro do orçamento";
     statusEl.classList.remove("alerta");
   }
-}
 
+  // Regra de desconto: 10% acima de R$ 150,00 (exibido apenas em #desconto)
+  if (total > LIMITE_DESCONTO) {
+    const totalComDesconto = total * (1 - TAXA_DESCONTO);
+    descontoEl.textContent = `Desconto de 10% aplicado! Valor final: R$ ${totalComDesconto.toFixed(2)}`;
+  } else {
+    descontoEl.textContent = "";
+  }
+}
 // Adicionar item com validação por guard clauses
 btnAdicionar.addEventListener("click", () => {
   const nome = inputNome.value.trim();
